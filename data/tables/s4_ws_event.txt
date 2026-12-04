@@ -1,0 +1,1 @@
+20251119 start_gpst=1447599618.0 dPWV_ppp=-22.20 dTCWV_era5=-22.65 lat=-41.54 lon=179.84
