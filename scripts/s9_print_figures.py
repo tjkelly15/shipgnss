@@ -69,15 +69,17 @@ def world_map():
     ax.add_feature(cfeature.LAND.with_scale("110m"), facecolor="#d9d6cc", edgecolor="#b8b3a6", lw=0.3, zorder=1)
     ax.gridlines(color=GRID, lw=0.4, xlocs=range(-180, 181, 60), ylocs=range(-60, 61, 30))
     ax.plot(d.lon, d.lat, transform=ccrs.Geodetic(), color=L1, lw=1.0, zorder=3)
-    labels = [("C1 Trieste", "20250926", (4, 3)), ("C2 Adriatic", "20251005", (4, -7)),
-              ("C3 eq. Pacific", "20251102", (4, -3)), ("C4 Lyttelton", "20251124", (4, 2)),
-              ("C5 Southern Ocean", "20251201", (4, -3)), ("C6 Ross Sea", "20251210", (-44, -8))]
+    # label offsets (points) chosen so no label sits on the track or runs off the map edge
+    labels = [("C1 Trieste", "20250926", (-30, 5)), ("C2 Adriatic", "20251005", (5, -4)),
+              ("C3 eq. Pacific", "20251102", (5, -3)), ("C4 Lyttelton", "20251124", (5, 4)),
+              ("C5 Southern Ocean", "20251201", (7, -2)), ("C6 Ross Sea", "20251210", (-46, 1))]
     for name, day, off in labels:
         r = v[v.day == day].iloc[0]
         ax.scatter(r.lon, r.lat, transform=ccrs.PlateCarree(), s=12, zorder=5, color=L5,
                    edgecolors="white", linewidths=0.5)
         ax.annotate(name, xy=(r.lon, r.lat), xycoords=ccrs.PlateCarree()._as_mpl_transform(ax), xytext=off,
-                    textcoords="offset points", fontsize=6.5, color=INK)
+                    textcoords="offset points", fontsize=6.5, color=INK, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
     save(fig, "fig01_track")
 
 
@@ -102,9 +104,11 @@ def tide_test():
             axs[1].scatter(utc(b.t_mid), b.rh_far, s=7, marker=mk, color=cols[(name, band)],
                            edgecolors="white", linewidths=0.3, label=f"{name}, L{band}")
     axs[1].axhline(16.5 + 0.0547, color=MUTED, ls="--", lw=0.8)
-    axs[1].text(0.005, (16.5 + 0.0547 - 16.0) / (21.3 - 16.0) - 0.06, "documented antenna height above "
-                "design waterline (16.5 m)", transform=axs[1].transAxes, fontsize=6.5, color=INK2, va="top")
-    axs[1].set_ylim(16.0, 21.3)
+    from matplotlib.transforms import blended_transform_factory
+    axs[1].text(0.005, 16.5 + 0.0547 - 0.08, "documented antenna height above design waterline (16.5 m)",
+                transform=blended_transform_factory(axs[1].transAxes, axs[1].transData), fontsize=6.5,
+                color=INK2, va="top")
+    axs[1].set_ylim(15.7, 21.3)
     axs[1].set_ylabel("Reflector height (m)")
     axs[1].legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 0.99), handletextpad=0.2, columnspacing=1.2,
                   borderaxespad=0)
